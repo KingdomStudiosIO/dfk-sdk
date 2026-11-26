@@ -1,0 +1,73 @@
+DeFi Kingdoms Art License
+
+Copyright (c) 2021-2026 Kingdom Studios. All rights reserved.
+
+This license covers everything in this `assets/` directory: the hero art (classic
+and hero generator), the hero rig and its animations, weapon and item images,
+and the hero card stylesheet and its images (together, "the Art"). It does not
+cover art served from the DeFi Kingdoms art CDN, which is not part of this
+package.
+
+1. Permission
+
+   You may use, copy, display, self-host and modify the Art, for example by
+   recoloring, resizing, cropping or packing it into atlases, free of charge, in
+   apps, tools, websites and games built for DeFi Kingdoms, subject to the
+   conditions and limits below.
+
+   "Built for DeFi Kingdoms" means that the project's purpose is to show, use
+   or extend DeFi Kingdoms, its heroes, pets, items or world. Examples are
+   hero, pet and wallet viewers, analytics and helper tools, and fan-made
+   games set in the DeFi Kingdoms world.
+
+2. Conditions
+
+   a. Credit Kingdom Studios where people using your project can see it, such
+      as in an about page, credits screen or footer. For example: "Art from
+      DeFi Kingdoms, (c) Kingdom Studios."
+   b. Keep this license with any copy of the Art you distribute or host,
+      including your modified versions.
+
+3. Not permitted without written permission from Kingdom Studios
+
+   a. Using the Art, or modified versions of it, in projects that are not
+      built for DeFi Kingdoms.
+   b. Selling the Art or modified versions of it on their own, for example as
+      asset packs, prints or merchandise.
+   c. Minting the Art or modified versions of it as NFTs or other tokens,
+      except to display assets that already exist in DeFi Kingdoms.
+   d. Suggesting that Kingdom Studios made, endorses or sponsors your project.
+      This license grants no rights to the DeFi Kingdoms or Kingdom Studios
+      names, logos or trademarks beyond describing what your project is for.
+
+   All rights not expressly granted here are reserved by Kingdom Studios.
+
+4. Larger projects
+
+   The permission in section 1 is free only while your project stays below
+   both of these limits:
+
+   a. US$100,000 in gross revenue over any 12-month period, counting all
+      money and tokens the project or its operators receive in connection
+      with it, such as sales, in-app purchases, fees, subscriptions,
+      advertising, sponsorships and token or NFT sales; and
+   b. 10,000 monthly active users, meaning unique people or wallets that use
+      the project in a calendar month.
+
+   If your project reaches either limit, you must contact Kingdom Studios
+   through the official DeFi Kingdoms website within 30 days to arrange a
+   commercial license. You may keep using the Art while that request is
+   being discussed in good faith. If no commercial license is agreed, the
+   permission in section 1 ends for that project.
+
+5. Termination
+
+   This permission ends automatically for anyone who breaks these terms.
+   Kingdom Studios may update these terms for future releases. The terms
+   included with a release keep applying to that release.
+
+6. No warranty
+
+   THE ART IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. IN NO EVENT SHALL
+   KINGDOM STUDIOS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING
+   FROM THE ART OR ITS USE.
