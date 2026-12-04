@@ -1,6 +1,6 @@
 {
   "name": "@defikingdoms/game-sdk",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Build apps and games on DeFi Kingdoms: heroes, pets, equipment, items, balances, the marketplace, and write actions.",
   "license": "SEE LICENSE IN LICENSE",
   "repository": {
