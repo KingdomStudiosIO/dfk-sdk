@@ -935,6 +935,21 @@ for (const f of ['skeleton.json', 'skeleton.atlas', 'skeleton.png']) {
     fs.mkdirSync(path.dirname(path.join(artOut, file)), { recursive: true })
     fs.copyFileSync(path.join(artSrc, file), path.join(artOut, file))
   }
+  // The client ships these cells with another weapon's picture (e.g. igneous-butcher.png is the Toy
+  // Sword), so two-handed swords render as one-handed ones. The hero generator's cells for the same
+  // display ids are the right weapon, 64x64 with the grip in the same place, so use them instead.
+  const generatorCells = {
+    '2hsword/igneous-butcher.png': 'weapons/2hsword/2/weapon.png',
+    '2hsword/bronze-greatsword.png': 'weapons/2hsword/3/weapon.png',
+    '2hsword/squires-greatsword.png': 'weapons/2hsword/4/weapon.png',
+    '1hsword/toy-sword.png': 'weapons/1hsword/2/weapon.png',
+  }
+  for (const [file, cell] of Object.entries(generatorCells)) {
+    if (!files.includes(file)) continue
+    const right = fs.readFileSync(path.join(ROOT, 'assets/hero-generator/basehero', cell))
+    if (right.equals(fs.readFileSync(path.join(artSrc, file)))) console.warn(`  equippable/${file} is fixed in the client; drop it from generatorCells`)
+    fs.writeFileSync(path.join(artOut, file), right)
+  }
   const prefix = obj => Object.fromEntries(Object.entries(obj).map(([k, v]) => [k, `weapons/equippable/${v}`]))
   const table = {
     weapons: Object.fromEntries(Object.entries(weapons).map(([t, byId]) => [t, prefix(byId)])),
