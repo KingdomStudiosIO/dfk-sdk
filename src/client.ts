@@ -29,6 +29,16 @@ import { getPet, getPetCardArt, getPetIdsByOwner, getPets, getPetsByOwner, getPe
 import { getProfile } from './profiles'
 import { createDFKWriter } from './write'
 import { getPowerToken, getTokenBalances, getTokens, type TokenDefinition } from './tokens'
+import {
+  getActiveTournamentIds,
+  getPlayerTournamentStats,
+  getTournament,
+  getTournamentEvents,
+  getTournamentHistory,
+  getTournamentPlayers,
+  type TournamentEventQuery,
+  type TournamentHistoryQuery,
+} from './tournaments'
 
 export interface DFKClientOptions {
   chainId: number
@@ -119,6 +129,15 @@ export function createDFKClient(options: DFKClientOptions) {
         getRecentListings(ctx, market, opts),
       recentSales: (market: MarketName, opts?: { lookbackBlocks?: number; blockRange?: number }) =>
         getRecentSales(ctx, market, opts),
+    },
+    /** Metis (Sundered Isles) tournaments. Finished ones are only in the logs: use `history` or `events`. */
+    tournaments: {
+      get: (id: bigint | string | number) => getTournament(ctx, id),
+      activeIds: () => getActiveTournamentIds(ctx),
+      players: (id: bigint | string | number) => getTournamentPlayers(ctx, id),
+      playerStats: (address: string) => getPlayerTournamentStats(ctx, address),
+      events: (query?: TournamentEventQuery) => getTournamentEvents(ctx, query),
+      history: (query?: TournamentHistoryQuery) => getTournamentHistory(ctx, query),
     },
     /** Write actions signed by `signer` (which must be connected to this chain). */
     connect: (signer: Signer) => createDFKWriter(signer, chain.id),

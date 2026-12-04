@@ -114,6 +114,7 @@ const abis = {
     'getAllHeroRewardsRanges',
     'multiGetAllHeroRewardsRanges',
   ]),
+  TOURNAMENT_ABI: tournamentAbi(),
 }
 write(
   'abis.ts',
@@ -121,6 +122,49 @@ write(
     .map(([k, v]) => `export const ${k} = ${JSON.stringify(v)} as const\n`)
     .join('\n')
 )
+
+// Tournaments are facets of the Metis PVP diamond. The interface doesn't ship their events, so
+// this ABI comes from smart-contracts' compiled diamond ABI (`yarn compile` there produces it).
+function tournamentAbi() {
+  const file = path.join(SMART_CONTRACTS, 'artifacts/hardhat-diamond-abi/PVPDiamond.sol/PVPDiamond.json')
+  if (!fs.existsSync(file)) {
+    const prev = fs.existsSync(path.join(OUT, 'abis.ts'))
+      ? fs.readFileSync(path.join(OUT, 'abis.ts'), 'utf8').match(/export const TOURNAMENT_ABI = (\[.*\]) as const/)
+      : null
+    if (!prev) throw new Error(`PVPDiamond ABI not found at ${file}. Run \`yarn compile\` in smart-contracts.`)
+    console.warn(`  TOURNAMENT_ABI: ${file} not found; kept the previously generated ABI`)
+    return JSON.parse(prev[1])
+  }
+  const abi = readJson(file).abi
+  return [
+    ...pick(abi, [
+      'getTournament',
+      'getUpToDateTournament',
+      'getTournamentEntrySettings',
+      'getBracket',
+      'getTournamentPlayerData',
+      'getPlayerHeroIds',
+      'getAllRoundRewards',
+      'getActiveTournamentIds',
+      'getPlayerProfileData',
+      'getPlayerTournamentIndexes',
+    ]),
+    ...pickEvents(abi, [
+      'TournamentCreated',
+      'TournamentCreatedV2',
+      'TournamentCanceled',
+      'TournamentEntered',
+      'TournamentHeroesAssigned',
+      'TournamentResultsUpdated',
+      'TournamentInvalidResultsReported',
+      'PlayerWonTournament',
+      'PlayerLostTournament',
+      'TournamentRewardClaimed',
+      'TournamentXpEarned',
+      'TournamentFullyCompleted',
+    ]),
+  ]
+}
 
 // ---------------------------------------------------------------- Contract addresses
 // The client keeps a per-chain address map for each contract in a few constants files.

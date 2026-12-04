@@ -148,6 +148,27 @@ getAuctionPrice(listing)                                 // clock-auction price 
 
 Markets are `heroes`, `pets`, `weapons`, `armor` and `accessories`. Log queries are split by the chain's `logBlockRange` (Kaia allows huge spans; 2048 is the conservative default). Pass `blockRange` for your own RPC.
 
+## Tournaments
+
+Sundered Isles tournaments run on the Metis PVP diamond. Once every entrant has claimed, the contract deletes the tournament, so finished tournaments exist only in its event logs. The SDK rebuilds them from the logs:
+
+```ts
+const dfk = createDFKClient({ chainId: ChainId.METIS_MAINNET })
+
+await dfk.tournaments.history({ tournamentIds: [2315] })   // format, entrants + heroes, bouts, champion, claimed rewards
+await dfk.tournaments.history({ player: address })         // every tournament an address entered
+await dfk.tournaments.events({ types: ['boutResult'], fromBlock, toBlock })
+await dfk.tournaments.playerStats(address)                 // lifetime entries, wins and bouts: one call, never cleared
+
+await dfk.tournaments.activeIds()                          // live state for tournaments not yet cleared
+await dfk.tournaments.get(id)                              // null once cleared
+await dfk.tournaments.players(id)
+```
+
+Scans start at the first tournament block (`TOURNAMENTS_FROM_BLOCK`). A full scan reads about 3.7 million blocks, which takes under a minute on the public RPC, so cache it rather than running it per page view. A finished tournament's `info` holds its format and rules. Its progress comes from the record itself: `status`, `entrants`, `bouts` and `champion`.
+
+To export every tournament as JSON: `npm run build && node scripts/tournament-history.mjs out.json`.
+
 ## Write actions
 
 ```ts
@@ -286,14 +307,14 @@ ERC-20 and ERC-1155 items are both handled. `formatAmount` / `parseAmount` conve
 
 ## Chains
 
-| Chain | id | Heroes | Pets | Equipment | Market | Quests | Items / tokens |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| DFK Chain (Crystalvale), no longer active | 53935 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| DFK Chain testnet | 335 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Kaia (Serendale 2.0) | 8217 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Kaia Kairos | 1001 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Avalanche C-Chain / Fuji | 43114 / 43113 | ✅ | ✅ | ✅ | ❌ | ❌ | ✅ |
-| Metis (Sundered Isles) / Sepolia | 1088 / 59902 | ✅ genes via indexer | ✅ | ✅ | ✅ | ❌ | ✅ |
+| Chain | id | Heroes | Pets | Equipment | Market | Quests | Tournaments | Items / tokens |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| DFK Chain (Crystalvale), no longer active | 53935 | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ |
+| DFK Chain testnet | 335 | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ |
+| Kaia (Serendale 2.0) | 8217 | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ |
+| Kaia Kairos | 1001 | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ |
+| Avalanche C-Chain / Fuji | 43114 / 43113 | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ✅ |
+| Metis (Sundered Isles) / Sepolia | 1088 / 59902 | ✅ genes via indexer | ✅ | ✅ | ✅ | ❌ | ✅ (Sepolia: pass `fromBlock`) | ✅ |
 
 DFK Chain is no longer active; the game has moved to Avalanche C-Chain. The marketplace and quests aren't deployed on C-Chain yet. Heroes and pets minted there have ids from 3,000,000,000,001 and report `originRealm: 'avalanche'`, a provisional name until the game names the realm. Pass your own `provider` or `rpcUrl` to `createDFKClient` in production. The public RPCs are rate-limited.
 
@@ -311,12 +332,13 @@ Relative base URLs such as `/static/dfk-assets` are resolved against the page. T
 
 ## Maintaining
 
-Contract addresses, ABIs, hero name tables, the item catalog, pet appearances and bonus names, equipment names/lore/bonus text, the classic hero layer manifest (rendered from the client's own hero components) and art, the hero card stylesheet (compiled from the client's SCSS) with its images and gene display names, and the hero rig are generated from the game client. Addresses come from the client's address constants (`public/contracts.json` overrides them when a checkout has it), except Avalanche C-Chain and Fuji, which come from the smart-contracts repo's `data/contracts.json`:
+Contract addresses, ABIs, hero name tables, the item catalog, pet appearances and bonus names, equipment names/lore/bonus text, the classic hero layer manifest (rendered from the client's own hero components) and art, the hero card stylesheet (compiled from the client's SCSS) with its images and gene display names, and the hero rig are generated from the game client. Addresses come from the client's address constants (`public/contracts.json` overrides them when a checkout has it), except Avalanche C-Chain and Fuji, which come from the smart-contracts repo's `data/contracts.json`. The tournament ABI comes from smart-contracts' compiled PVP diamond ABI (run `yarn compile` there first; without it the sync keeps the previous ABI):
 
 ```sh
 INTERFACE_DIR=../interface SMART_CONTRACTS_DIR=../smart-contracts npm run sync   # regenerates src/generated/* and assets/
 npm test                                   # includes golden gene tests copied from the client
 DFK_LIVE=1 DFK_LIVE_CHAIN=8217 npx vitest run test/live.test.ts test/live-extras.test.ts   # hits real RPCs
+DFK_LIVE=1 npx vitest run test/live-tournaments.test.ts                                     # Metis mainnet
 ```
 
 The hero generator's art (`assets/hero-generator/`) and its rules (`src/generated/hero-generator.ts`) come from a checkout of the hero generator, which isn't public. The sync copies its images and records how it combines them for each armor, accessory, weapon and class, by running its code with a stand-in image library that logs each step:

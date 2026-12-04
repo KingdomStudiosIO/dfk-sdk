@@ -13,6 +13,7 @@ export {
   ITEM_CONSUMER_ABI,
   FLAG_STORAGE_ABI,
   TRANSCENDENCE_ABI,
+  TOURNAMENT_ABI,
 } from './generated/abis'
 
 export const ERC20_ABI = [
