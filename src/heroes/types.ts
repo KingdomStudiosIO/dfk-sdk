@@ -1,6 +1,7 @@
 import type { AuctionListing } from '../auctions'
 import type { Realm } from '../chains'
 import type { Gender, HeroClass, Profession, Rarity, StatKey } from './constants'
+import type { HeroFlags } from './flags'
 import type { StatGenes, VisualGenes } from './genes'
 
 export interface HeroStats extends Record<StatKey, number> {
@@ -91,6 +92,13 @@ export interface Hero {
   genes: { stat: string; visual: string }
 
   sale?: HeroSale
+  /**
+   * Badges and Meditation Circle counters from the game's flag storage: Perilous Journey survivor,
+   * dark summon levels, level resets and the level reroll cost. Pass to `getLevelRerollCost` /
+   * `getLevelResetCost` for Divine Essence / Greater Divine Essence costs. Absent on Metis, which
+   * has no flag storage, or if the read failed.
+   */
+  flags?: HeroFlags
   /**
    * Metis only: set when the hero's genes couldn't be fetched from the indexer. Class, sub-class,
    * rarity, level, stats and gear still come from chain; gene-derived fields are empty.

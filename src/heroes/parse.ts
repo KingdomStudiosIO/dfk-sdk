@@ -1,6 +1,7 @@
 import { constants, type BigNumber } from 'ethers'
 import { RARITIES, STAT_KEYS } from './constants'
 import { decodeStatGenes, decodeVisualGenes } from './genes'
+import type { HeroFlags } from './flags'
 import type { Hero, HeroEquipment, HeroSale, HeroStatGrowth } from './types'
 import { getDisplayHeroId, getHeroFirstName, getHeroLastName, getOriginRealm, xpToNextLevel } from './utils'
 
@@ -21,7 +22,7 @@ function parseGrowth(g: Record<string, number>): HeroStatGrowth {
  * Exposed so apps that fetch heroes themselves (indexers, subgraphs, their own multicall)
  * get the same shape as the SDK's fetchers.
  */
-export function parseHeroV3(raw: any, chainId: number, extras: { owner?: string; sale?: HeroSale } = {}): Hero {
+export function parseHeroV3(raw: any, chainId: number, extras: { owner?: string; sale?: HeroSale; flags?: HeroFlags } = {}): Hero {
   const statGenes = decodeStatGenes(raw.info.statGenes)
   const visualGenes = decodeVisualGenes(raw.info.visualGenes)
   const gender = visualGenes.gender.d
@@ -108,5 +109,6 @@ export function parseHeroV3(raw: any, chainId: number, extras: { owner?: string;
     visualGenes,
     genes: { stat: raw.info.statGenes.toString(), visual: raw.info.visualGenes.toString() },
     ...(extras.sale ? { sale: extras.sale } : {}),
+    ...(extras.flags ? { flags: extras.flags } : {}),
   }
 }

@@ -101,6 +101,19 @@ const abis = {
   ],
   QUEST_CORE_ABI: pick(abiOf('quests/QuestsV3Diamond.json'), ['startQuest', 'completeQuest', 'multiCompleteQuest', 'cancelQuest']),
   ITEM_CONSUMER_ABI: pick(abiOf('items/ItemConsumer.json'), ['consumeItem', 'consumeItems']),
+  // Perilous Journey survivor, dark summon levels, level resets and reroll cost, packed per hero.
+  // The bulk getter reverts for heroes that still need a gene reroll; the per-field getters don't.
+  FLAG_STORAGE_ABI: pick(abiOf('flags/FlagStorageDiamond.json'), [
+    'getHeroesV4FlagStorage',
+    'getLevelData',
+    'getLevelCarryover',
+    'getPJStorage',
+  ]),
+  // Divine Transcendence is a facet of the hero core diamond.
+  TRANSCENDENCE_ABI: pick(abiOf('transcendence/DivineTranscendenceDiamond.json'), [
+    'getAllHeroRewardsRanges',
+    'multiGetAllHeroRewardsRanges',
+  ]),
 }
 write(
   'abis.ts',
@@ -128,6 +141,7 @@ const ADDRESS_CONSTANTS = {
   accessoryAuction: 'ACCESSORYAUCTION_ADDRESSES',
   questCore: 'QUESTCORE_V3_ADDRESSES',
   itemConsumer: 'ITEM_CONSUMER_ADDRESSES',
+  flagStorage: 'FLAGCORE_ADDRESSES',
   // The client's POWER_TOKEN_ADDRESSES means JEWEL on Avalanche, not contracts.json's power token,
   // so this one only comes from contracts.json (or the previous sync).
   powerToken: null,
@@ -142,7 +156,7 @@ const CONTRACTS_JSON_KEYS = {
   powerToken: 'powerToken',
 }
 const chainIds = readChainIds()
-const constantsSrc = ['constants/index.ts', 'features/quests/constants.ts', 'features/multicall/constants.ts']
+const constantsSrc = ['constants/index.ts', 'features/quests/constants.ts', 'features/multicall/constants.ts', 'features/flagstorage/constants.ts']
   .map(f => path.join(SRC, f))
   .filter(f => fs.existsSync(f))
   .map(f => fs.readFileSync(f, 'utf8'))
@@ -172,6 +186,7 @@ const SC_REGISTRY_KEYS = {
   armorAuction: 'armorAuction',
   accessoryAuction: 'accessoryAuction',
   questCore: 'questsv3',
+  flagStorage: 'flagStorageV2',
 }
 const AVALANCHE_CHAIN_IDS = ['43114', '43113']
 const scRegistryPath = path.join(SMART_CONTRACTS, 'data/contracts.json')
@@ -779,6 +794,11 @@ export { h, ClassicHero, MaleHair, FemaleHair, HeadAppendage, BackAppendage }`
       ])
     ),
     border: icon('components/_DeFiKingdoms/Heroes/components/HeroCard/images/hero-card-border.png'),
+    // Top-right corner badges.
+    badges: {
+      darkSummon: icon('components/_DeFiKingdoms/Heroes/components/HeroCard/images/dark-summon-badge.png'),
+      survivor: icon('assets/images/gui/survivor_badge_2x.png'),
+    },
     slots: Object.fromEntries(
       slots.map(slot => [
         slot,

@@ -10,6 +10,7 @@ import {
   getHeroIdsByOwner,
   getHeroImageUrl,
   getHeroSkeletonUrl,
+  getTranscendenceRewards,
   type Hero,
 } from './heroes'
 import { getItem, getItemBalance, getItemBalances, getItemImageUrl, getItems, type ItemDefinition } from './items'
@@ -73,6 +74,8 @@ export function createDFKClient(options: DFKClientOptions) {
       imageUrl: (hero: Pick<Hero, 'id' | 'equipment'>) => getHeroImageUrl({ ...hero, chainId: chain.id }, assets),
       atlasUrl: (hero: Pick<Hero, 'id' | 'equipment'>) => getHeroAtlasUrl({ ...hero, chainId: chain.id }, assets),
       skeletonUrl: () => getHeroSkeletonUrl(assets),
+      /** Divine Essence / Greater Divine Essence (and void shard, crystal) ranges for transcending each hero, keyed by id. */
+      transcendenceRewards: (ids: readonly (bigint | string | number)[]) => getTranscendenceRewards(ctx, ids),
     },
     items: {
       list: (opts?: { includeHidden?: boolean; includeCurrencies?: boolean }) => getItems(chain.id, opts),

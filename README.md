@@ -66,6 +66,26 @@ import {
 } from '@defikingdoms/game-sdk'
 ```
 
+### Badges, Meditation Circle and Divine Essence
+
+Heroes also carry `flags`, read from the game's flag storage contract in the same fetch:
+
+```ts
+hero.flags?.perilousJourneySurvivor // the Perilous Journey survivor badge
+hero.flags?.darkSummoned            // the dark summon badge
+hero.flags?.darkSummonLevels        // levels carried over by dark summoning, still to claim
+hero.flags?.levelResets             // also resetFrom, rerollCost
+
+getLevelRerollCost(hero) // Divine Essence to reroll the latest level-up at the Meditation Circle
+getLevelResetCost(hero)  // Greater Divine Essence to reset the hero's level
+
+const rewards = await dfk.heroes.transcendenceRewards(ids) // Map keyed by hero id
+rewards.get(id)?.divineEssence        // { min, max } in whole tokens (`raw` keeps wei)
+rewards.get(id)?.greaterDivineEssence // plus void shards, crystals and the bonus breakdown
+```
+
+`<HeroCard>` / `createHeroCard` show the dark summon or survivor badge in the top-right corner, as the game does. `flags` is absent on Metis, which has no flag storage.
+
 ### Heroes on Metis
 
 Sundered Isles keeps stat and visual genes off-chain. On Metis the SDK reads hero state from the PVP diamond and joins genes from the indexer the game client uses (`METIS_HERO_INDEXER_URL`, keyed by owner; override with `createDFKClient({ metisIndexerUrl })`). Metis stores no names, generation, summoning, stamina or profession skills, so those fields carry neutral defaults (`name` is `Hero #<id>`). If the indexer can't supply a hero's genes, the hero is still returned with `incomplete: true`, with class, rarity, level, stats and gear from chain.

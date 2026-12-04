@@ -51,6 +51,10 @@ export const HERO_CARD_IMAGES = {
   "leveling": "components/_DeFiKingdoms/Heroes/components/HeroCard/images/leveling.png"
  },
  "border": "components/_DeFiKingdoms/Heroes/components/HeroCard/images/hero-card-border.png",
+ "badges": {
+  "darkSummon": "components/_DeFiKingdoms/Heroes/components/HeroCard/images/dark-summon-badge.png",
+  "survivor": "assets/images/gui/survivor_badge_2x.png"
+ },
  "slots": {
   "primary-hand": {
    "active": "components/_DeFiKingdoms/Heroes/components/HeroCard/components/EquippedIcons/images/primary-hand-active.png",

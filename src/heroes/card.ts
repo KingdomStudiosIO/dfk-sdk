@@ -312,6 +312,7 @@ export function createHeroCard(hero: Hero, options: HeroCardOptions = {}): HeroC
       ),
       h('div', { class: c('heroHealth') }, h('img', { src: img(icons.health), alt: '' }), hero.stats.hp, h('span', { class: c('tooltip') }, 'Health')),
       h('div', { class: c('heroMana') }, h('img', { src: img(icons.mana), alt: '' }), hero.stats.mp, h('span', { class: c('tooltip') }, 'Mana')),
+      cornerBadge(icons),
       h(
         'div',
         { class: c('heroCardFrame') },
@@ -368,6 +369,16 @@ export function createHeroCard(hero: Hero, options: HeroCardOptions = {}): HeroC
     container.append(card)
     renderPage()
     mountPortrait(heroFrame)
+  }
+
+  // Top-right corner, as in the game: the dark summon badge wins over the Perilous Journey one.
+  function cornerBadge(icons: typeof import('../generated/hero-card').HERO_CARD_IMAGES) {
+    const badge = hero.flags?.darkSummoned
+      ? { src: icons.badges.darkSummon, label: 'Dark Summoned' }
+      : hero.flags?.perilousJourneySurvivor
+        ? { src: icons.badges.survivor, label: 'Perilous Journey Survivor' }
+        : null
+    return badge && h('img', { class: c('toprighticon'), src: img(badge.src), alt: badge.label, title: badge.label })
   }
 
   function equippedIcons(icons: typeof import('../generated/hero-card').HERO_CARD_IMAGES) {

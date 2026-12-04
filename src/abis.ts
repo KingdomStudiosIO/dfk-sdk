@@ -11,6 +11,8 @@ export {
   EQUIPMENT_AUCTION_ABI,
   QUEST_CORE_ABI,
   ITEM_CONSUMER_ABI,
+  FLAG_STORAGE_ABI,
+  TRANSCENDENCE_ABI,
 } from './generated/abis'
 
 export const ERC20_ABI = [

@@ -1,10 +1,11 @@
-import { Contract, utils } from 'ethers'
-import { HERO_AUCTION_ABI, HERO_CORE_ABI, PVP_CORE_ABI } from '../abis'
+import { constants, Contract, utils } from 'ethers'
+import { FLAG_STORAGE_ABI, HERO_AUCTION_ABI, HERO_CORE_ABI, PVP_CORE_ABI } from '../abis'
 import { getContractAddress, requireContractAddress } from '../addresses'
 import { getListingsForHeldTokens } from '../auctions'
 import { getChain } from '../chains'
 import type { ChainContext } from '../context'
 import { multicall } from '../multicall'
+import { decodeHeroFlags, type HeroFlags } from './flags'
 import { fetchMetisHeroGenes, parseMetisHero, type MetisHeroGenes } from './metis'
 import { parseHeroV3 } from './parse'
 import type { Hero } from './types'
@@ -13,6 +14,8 @@ type IdInput = bigint | string | number
 
 const heroCoreIface = new utils.Interface(HERO_CORE_ABI as any)
 const pvpCoreIface = new utils.Interface(PVP_CORE_ABI as any)
+const flagStorageIface = new utils.Interface(FLAG_STORAGE_ABI as any)
+const FLAG_BATCH = 500
 const ID_PAGE_SIZE = 1000
 
 const isMetis = (chainId: number) => getChain(chainId).heroes === 'metis'
@@ -44,7 +47,7 @@ export async function getHeroes(
   if (isMetis(ctx.chainId)) return getMetisHeroes(ctx, ids, metisGenes)
 
   const core = requireContractAddress('heroCore', ctx.chainId)
-  const [heroResults, owners] = await Promise.all([
+  const [heroResults, owners, flags] = await Promise.all([
     multicall(
       ctx.provider,
       ctx.chainId,
@@ -52,6 +55,7 @@ export async function getHeroes(
       { batchSize: 50 }
     ),
     includeOwners ? getOwners(ctx, core, heroCoreIface, ids) : Promise.resolve(new Map<string, string>()),
+    getHeroFlags(ctx, ids),
   ])
   const sales = await getListingsForHeldTokens(ctx, 'heroAuction', owners)
 
@@ -60,7 +64,7 @@ export async function getHeroes(
     // Unknown ids return a zero-filled struct rather than reverting.
     if (!r.success || r.value.summoningInfo.summonedTime.isZero()) return
     const sale = sales.get(ids[i])
-    heroes.push(parseHeroV3(r.value, ctx.chainId, { owner: sale?.seller ?? owners.get(ids[i]), sale }))
+    heroes.push(parseHeroV3(r.value, ctx.chainId, { owner: sale?.seller ?? owners.get(ids[i]), sale, flags: flags.get(ids[i]) }))
   })
   return heroes
 }
@@ -102,6 +106,54 @@ async function getMetisHeroes(ctx: ChainContext, ids: string[], knownGenes?: rea
     )
   })
   return heroes
+}
+
+/**
+ * Reads flag storage (badges, dark summon levels, Meditation Circle counters) for many heroes.
+ * Heroes whose flags couldn't be read are left out, so a flag-storage outage never hides heroes.
+ */
+async function getHeroFlags(ctx: ChainContext, ids: string[]): Promise<Map<string, HeroFlags>> {
+  const out = new Map<string, HeroFlags>()
+  const target = getContractAddress('flagStorage', ctx.chainId)
+  if (!target) return out
+  const chunks: string[][] = []
+  for (let i = 0; i < ids.length; i += FLAG_BATCH) chunks.push(ids.slice(i, i + FLAG_BATCH))
+  const call = (method: string, args: unknown[]) => ({ target, iface: flagStorageIface, method, args })
+  const results = await multicall<{ toString(): string }[]>(
+    ctx.provider,
+    ctx.chainId,
+    chunks.map(chunk => call('getHeroesV4FlagStorage', [chunk]))
+  ).catch(() => chunks.map(() => ({ success: false as const, value: undefined })))
+  const rest: string[] = []
+  results.forEach((r, i) => {
+    if (r.success) r.value.forEach((packed, j) => out.set(chunks[i][j], decodeHeroFlags(packed)))
+    else rest.push(...chunks[i])
+  })
+  if (rest.length === 0) return out
+
+  // The bulk getter reverts ("reroll genes") for any hero that still needs a gene reroll, taking
+  // its whole chunk with it. Read those heroes field by field instead.
+  const fields = await multicall<any>(
+    ctx.provider,
+    ctx.chainId,
+    rest.flatMap(id => [call('getLevelData', [id]), call('getLevelCarryover', [id]), call('getPJStorage', [id])]),
+    // Three calls per hero; kept small so public RPCs' eth_call time limits aren't hit.
+    { batchSize: 90 }
+  ).catch(() => [])
+  rest.forEach((id, i) => {
+    const [level, carryover, pj] = fields.slice(i * 3, i * 3 + 3)
+    if (!level?.success || !carryover?.success || !pj?.success) return
+    const levelCarryover = Number(carryover.value)
+    out.set(id, {
+      perilousJourneySurvivor: pj.value !== constants.AddressZero,
+      darkSummoned: levelCarryover > 0,
+      darkSummonLevels: levelCarryover,
+      levelResets: Number(level.value.levelResets),
+      resetFrom: Number(level.value.resetFrom),
+      rerollCost: Number(level.value.rerollCost),
+    })
+  })
+  return out
 }
 
 async function getOwners(ctx: ChainContext, target: string, iface: utils.Interface, ids: string[]) {
